@@ -10,8 +10,8 @@
 # When this script itself changes on the branch, the runner starts itself again with the new version.
 BRANCH=nexus-jobs
 cd "$(dirname "$(readlink -f "$0")")/.." || exit 1
-git config user.name "nexus-runner"
-git config user.email "nexus-runner@users.noreply.github.com"
+git config user.name "Shrinav Loka"
+git config user.email "108443554+lokashrinav@users.noreply.github.com"
 # A connection to GitHub that goes quiet must not block the loop: ssh gives up after a
 # minute without an answer, and no pull or push may take longer than five minutes.
 export GIT_SSH_COMMAND="ssh -o ServerAliveInterval=20 -o ServerAliveCountMax=3 -o ConnectTimeout=20"
