@@ -677,6 +677,32 @@ graphed count table costs the same time as DDTree (69.9 ms both), so the whole o
 most of the network's is tokens, not timing. This replaces the 4-answer graphed numbers of C7 as
 the benchmark figure; the 30 long answers are still eager only (C14).
 
+### C21. Real second drafters against DDTree on the same 8 answers, alone and inside the tree (December 1)
+
+Setup: Draft-OPD; thinking on; A5000; real decoding on the same 8 long validation answers as C16, every row
+writing the same text. Second drafters that write new tokens: the one-layer drafter of November 18 (`warm-opd-r1`,
+reads the tokens; `warm-opd-w1`, given the first token only), restarting at the four likely breaks with no predicted
+states (`restart4n~NAME`); the whole frozen drafter restarting the same way (`restart4n`); the retrained D2SD
+second drafter (`branches4@drafter-opd-d2sd`). Jobs `cmp1-small` (on the plain draft), `cmp2-tree` (on top of
+DDTree's 63 nodes, more nodes in all), `cmp3-matched` (inside DDTree, 63 nodes in all: the second drafter's rows
+take the place of DDTree's least likely nodes, `tree63m_...`).
+Evidence: `nexus/results/cmp1-small`, `cmp2-tree`, `cmp3-matched` (`status.json`, `answers.json`).
+On the plain draft (plain 5.77 tokens a round at 63.9 ms): one layer 6.81 at 72.4 ms, +4.3%; whole drafter 6.88
+at 80.0 ms, -4.6%; D2SD 7.01 at 77.5 ms, +0.1%; DDTree 7.59 at 68.9 ms, +22.1%; flag network graphed 8.71 at
+70.5 ms, +36.8%.
+On top of DDTree: DDTree 7.59, +22.2%; with the one layer 7.75 at 75.9 ms, +14.0%; with the whole drafter 7.94 at
+83.1 ms, +6.7%.
+Inside DDTree, 63 nodes (verified nodes a round, counting the block's first token, in brackets): DDTree 7.59 (64)
+at 69.6 ms, +22.4%; D2SD 7.84 (62.1) at 79.4 ms, +10.8%, its pass 11.0 ms a round; one layer 7.06 (59.3) at
+73.0 ms, +8.5%, its pass 5.1 ms; whole drafter 6.55 (64) at 79.6 ms, -7.6%; count table graphed 8.30 (64) at
+70.2 ms, +32.7%; flag network graphed 8.71 (64) at 71.3 ms, +37.1%. First draft 8.6 ms and target check 55 to
+59 ms a round in every row.
+Conclusion supported: no second drafter beats DDTree, alone, on top of it, or inside its budget. Inside the
+budget the one-layer drafter's rows are worth fewer tokens than the DDTree nodes they replace (7.06 against
+7.59), so no speed-up of its pass can help. D2SD's rows are worth 0.25 tokens a round more than the nodes they
+replace (+3.3%); to break even with DDTree its pass would have to cost about 2.3 ms instead of 11.0, below the
+8.6 ms of the first draft by the same five-layer drafter, so a CUDA graph cannot close it.
+
 ### C6. The published second passes made here (D2SD, D-Loop)
 
 Setup: Draft-OPD; thinking on; A5000; `nexus/train_loop.py` (D-Loop: the same drafter retrained
