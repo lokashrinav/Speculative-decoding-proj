@@ -3261,3 +3261,20 @@ def test_restart_through_the_small_second_drafter_by_name(tmp_path):
     method.close()
     assert torch.equal(with_it.output_ids, plain.output_ids)
     assert len(with_it.acceptance_lengths) <= len(plain.acceptance_lengths)
+
+
+def test_small_second_drafter_on_top_of_ddtree_by_name(tmp_path):
+    """treeB_restartK...~NAME: DDTree with the one-layer second drafter's restarts in the same check writes the same text."""
+    from dflash.redraft import Restarts, TreeWithRestarts, dflash_generate_redraft
+    from dflash.restart_layers import RestartLayers, save_restart_layers
+    from nexus.redraft_long import make_method
+
+    target, draft = make_models(layers=3)
+    plain, _ = answer(target, draft, budget=200)
+    save_restart_layers(str(tmp_path / "warm-small.pt"), RestartLayers(draft, count=1, rank=4, reveal=True))
+    method = make_method("tree15_restart3n~small", str(tmp_path), like=draft)
+    assert isinstance(method, TreeWithRestarts) and isinstance(method.restarts, Restarts) and method.restarts.second is not None
+    with_it = dflash_generate_redraft(draft, target, torch.tensor([[1, 2, 3, 4, 5]]), 200, None, improver=method,
+                                      block_size=BLOCK, return_stats=True)
+    method.restarts.close()
+    assert torch.equal(with_it.output_ids, plain.output_ids)
