@@ -2047,10 +2047,19 @@ class TreeWithRestarts:
 
     replace = True
 
-    def __init__(self, tree: DraftTree, restarts):
+    def __init__(self, tree: DraftTree, restarts, total: int | None = None):
         if getattr(restarts, "swap", False):
             raise ValueError("the tree has the swaps: use the restarts without them")
         self.tree, self.restarts, self.nodes = tree, restarts, 0      # restarts: Restarts, EchoRows, any maker of rows
+        # total: the target reads at most this many nodes in all (a matched budget). The second drafter's rows
+        # are made first; the tree is then built with the budget less the nodes those rows add to the first
+        # draft's own path, so the tree's least likely nodes are the ones given up; if the two together
+        # still pass the total (a row's first new token was not in the smaller tree), the rows' last tokens
+        # are cut until they fit. None: the tree keeps its whole budget and the rows come on top.
+        self.total = total
+        # round_timers: a dict to which the seconds of the tree ("tree") and of the second drafter ("second")
+        # are added in every round (one wait for the GPU at each boundary: for measuring).
+        self.round_timers = None
 
     @property
     def features(self):
@@ -2088,27 +2097,14 @@ class TreeWithRestarts:
         self.restarts.start(drafter)
         self.nodes = 0
 
-    def __call__(self, s: SimpleNamespace) -> torch.Tensor:
-        made = self.tree(s)
-        width = s.block_ids.shape[1]
-        block = None
-        rows = made.tolist()                                          # (put together as lists, sent to the GPU once)
-        if getattr(self.restarts, "wants_first_draft", False):       # the whole first draft is read too
-            block = s.block_ids[0].tolist()
-            rows.append(list(block))
-        more = self.restarts(s)
-        if more is not None:
-            more = more.tolist()
-            tail = getattr(self.restarts, "alternative_tail", None)
-            if tail is not None:
-                block = s.block_ids[0].tolist() if block is None else block
-                for row in more:
-                    split = next((place for place in range(width) if row[place] != block[place]), width)
-                    row[split + 1 + tail :] = [-1] * max(len(row) - (split + 1 + tail), 0)
-            rows += more
-            across = max(len(row) for row in rows)
-            rows = [row + [-1] * (across - len(row)) for row in rows]
-        children, nodes = {}, 0                                       # the tokens read, counted once where rows share their beginning
+    def roll_back(self, tokens: int) -> None:
+        if hasattr(self.restarts, "roll_back"):                       # a separate second drafter's own context
+            self.restarts.roll_back(tokens)
+
+    @staticmethod
+    def _count(rows) -> int:
+        """The tokens read besides the block's first, counted once where rows share their beginning."""
+        children, nodes = {}, 0
         for row in rows:
             node = 0
             for token in row[1:]:
@@ -2119,6 +2115,70 @@ class TreeWithRestarts:
                     nodes += 1
                     following = children[(node, token)] = nodes
                 node = following
+        return nodes
+
+    def _rows(self, s: SimpleNamespace, width: int):
+        more = self.restarts(s)
+        if more is None:
+            return None
+        more = more.tolist()
+        tail = getattr(self.restarts, "alternative_tail", None)
+        if tail is not None:
+            block = s.block_ids[0].tolist()
+            for row in more:
+                split = next((place for place in range(width) if row[place] != block[place]), width)
+                row[split + 1 + tail :] = [-1] * max(len(row) - (split + 1 + tail), 0)
+        return more
+
+    def __call__(self, s: SimpleNamespace) -> torch.Tensor:
+        timers = self.round_timers
+        width = s.block_ids.shape[1]
+        more = None
+        if self.total is not None:                                    # the second drafter first: its rows set the tree's budget
+            clock = _cuda_time() if timers is not None else None
+            more = self._rows(s, width)
+            if timers is not None:
+                now = _cuda_time()
+                timers["second"] = timers.get("second", 0.0) + now - clock
+            chain = s.block_ids[0].tolist()
+            extra = 0 if more is None else self._count([chain] + more) - (len(chain) - 1)
+            budget = self.tree.budget
+            self.tree.budget = max(self.total - extra, 1)
+            clock = _cuda_time() if timers is not None else None
+            try:
+                made = self.tree(s)
+            finally:
+                self.tree.budget = budget
+        else:
+            clock = _cuda_time() if timers is not None else None
+            made = self.tree(s)
+        if timers is not None:
+            now = _cuda_time()
+            timers["tree"] = timers.get("tree", 0.0) + now - clock
+        block = None
+        rows = made.tolist()                                          # (put together as lists, sent to the GPU once)
+        if getattr(self.restarts, "wants_first_draft", False):       # the whole first draft is read too
+            block = s.block_ids[0].tolist()
+            rows.append(list(block))
+        if self.total is None:
+            clock = _cuda_time() if timers is not None else None
+            more = self._rows(s, width)
+            if timers is not None:
+                timers["second"] = timers.get("second", 0.0) + _cuda_time() - clock
+        if more is not None:
+            rows += more
+            across = max(len(row) for row in rows)
+            rows = [row + [-1] * (across - len(row)) for row in rows]
+        nodes = self._count(rows)
+        if self.total is not None and more is not None and nodes > self.total:
+            cut = len(rows) - len(more)                               # the second drafter's rows are the last ones
+            while nodes > self.total:
+                longest = max(range(cut, len(rows)), key=lambda at: sum(1 for token in rows[at] if token >= 0))
+                last = max(place for place, token in enumerate(rows[longest]) if token >= 0)
+                if last == 0:
+                    break
+                rows[longest][last] = -1
+                nodes = self._count(rows)
         self.nodes = nodes
         if more is None and block is None:
             return made
@@ -2533,6 +2593,7 @@ def dflash_generate_redraft(
                 timers["verify_" + kind] = timers.get("verify_" + kind, 0.0) + _cuda_time() - clock
                 timers["rounds_" + kind] = timers.get("rounds_" + kind, 0) + 1
                 timers["rows_" + kind] = timers.get("rows_" + kind, 0) + num_pending + nodes
+                timers["nodes_verified"] = timers.get("nodes_verified", 0) + nodes
             if hasattr(improver, "heard"):                        # what the target chose after every token it read
                 improver.heard(output_ids[0, max(start - 8, 0) : start].tolist(), tokens, parents,
                                own_choice[0, num_pending:].tolist())

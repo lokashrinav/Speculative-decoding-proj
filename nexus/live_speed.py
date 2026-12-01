@@ -211,6 +211,8 @@ def main():
     def decode(name, prompt, plain_ids=None):
         improver, window = improver_of(name)
         timers, round_clock = {}, []
+        if hasattr(improver, "round_timers"):                       # the tree and the second drafter timed apart
+            improver.round_timers = timers
         follow = plain_ids if swaps[name][1] is not None and not args.free else None
         result = dflash_generate_redraft(draft, target, prompt, args.max_new_tokens, stops, improver=improver,
                                          block_size=16, return_stats=True, timers=timers, round_clock=round_clock,

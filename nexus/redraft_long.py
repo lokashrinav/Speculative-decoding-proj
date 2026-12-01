@@ -350,13 +350,15 @@ def make_method(name, ckpt_dir, like=None):
             method.cheap.pairs = pairs
             method.mix = {"t": "teacher_order", "c": "cheap_order", "b": "cheap_both", "x": "teacher_both"}[found[8]]
         return method
-    found = re.fullmatch(r"(c?)tree(\d+)_((?:restart|echo|reanchor).+)", name)
+    found = re.fullmatch(r"(c?)tree(\d+)(m?)_((?:restart|echo|reanchor|branches).+)", name)
     if found:                                                       # DDTree with restarts on top, in the same check
         from dflash.redraft import CountTree, TreeWithRestarts
 
-        # ctreeB_...: the tree is the tree with counts (the paper's weights)
+        # ctreeB_...: the tree is the tree with counts (the paper's weights). treeBm_...: a matched budget, B nodes
+        # in all, the second drafter's rows taking the place of the tree's least likely nodes. _branchesK@SAVED:
+        # the rows of a saved second drafter (D2SD) redrafting from the K likely breaks.
         tree = CountTree(int(found[2]), FOLLOW.get("counts")) if found[1] else DraftTree(int(found[2]))
-        return TreeWithRestarts(tree, make_method(found[3], ckpt_dir, like))
+        return TreeWithRestarts(tree, make_method(found[4], ckpt_dir, like), total=int(found[2]) if found[3] else None)
     found = re.fullmatch(r"restart(\d+)p([ex]?)(m?)(?:c(\d))?(?:r(\d+))?(s?)(?:t(\d+))?(?:b(\d+))?(?:v(\d+))?(?:g(\d+))?@(.+)", name)
     if found:                                                       # a restart with predicted states
         from dflash.stand_in import load_predictor

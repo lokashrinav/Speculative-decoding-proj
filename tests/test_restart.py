@@ -3278,3 +3278,50 @@ def test_small_second_drafter_on_top_of_ddtree_by_name(tmp_path):
                                       block_size=BLOCK, return_stats=True)
     method.restarts.close()
     assert torch.equal(with_it.output_ids, plain.output_ids)
+
+
+def test_matched_budget_tree_with_second_drafters(tmp_path):
+    """treeBm_...: the second drafter's rows take the place of the tree's least likely nodes, so the target never
+    reads more than B nodes; the same text as plain, for the one-layer drafter and for a separate second drafter
+    (D2SD's branches); the tree and the second drafter are timed apart and the verified nodes are counted."""
+    import copy
+
+    from dflash.redraft import Branches, DraftTree, TreeWithRestarts, dflash_generate_redraft
+    from dflash.restart_layers import RestartLayers, save_restart_layers
+    from nexus.redraft_long import make_method
+
+    target, draft = make_models(layers=3)
+    plain, _ = answer(target, draft, budget=200)
+    save_restart_layers(str(tmp_path / "warm-small.pt"), RestartLayers(draft, count=1, rank=4, reveal=True))
+    small = make_method("tree15m_restart3n~small", str(tmp_path), like=draft)
+    assert small.total == 15 and make_method("tree15_restart3n~small", str(tmp_path), like=draft).total is None
+    second = copy.deepcopy(draft)
+    torch.manual_seed(7)
+    with torch.no_grad():
+        for parameter in second.parameters():
+            parameter.add_(0.05 * torch.randn_like(parameter))
+    d2sd = TreeWithRestarts(DraftTree(15), Branches(k=3, model=second), total=15)
+    prompt = torch.tensor([[1, 2, 3, 4, 5]])
+    for method in (small, d2sd):
+        seen = []
+
+        class Watch:
+            replace = True
+
+            def __getattr__(self, name):
+                return getattr(method, name)
+
+            def __call__(self, s):
+                rows = method(s)
+                seen.append((method.nodes, method.tree.budget))
+                return rows
+
+        timers = {}
+        method.round_timers = timers
+        result = dflash_generate_redraft(draft, target, prompt, 200, None, improver=Watch(), block_size=BLOCK,
+                                         return_stats=True, timers=timers)
+        assert torch.equal(result.output_ids, plain.output_ids)
+        assert seen and all(nodes <= 15 for nodes, _ in seen) and all(budget == 15 for _, budget in seen)
+        assert timers["tree"] > 0 and timers["second"] > 0 and timers["nodes_verified"] >= len(seen)
+        if hasattr(method.restarts, "close"):
+            method.restarts.close()
