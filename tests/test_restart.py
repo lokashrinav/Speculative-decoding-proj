@@ -3234,3 +3234,30 @@ def test_pair_scores_gated_by_the_branch():
         teach.learn_from(ids, features, said, length, 12, None)
         losses.append(teach.progress()["loss"])
     assert losses[-1] < losses[0]
+
+
+def test_restart_through_the_small_second_drafter_by_name(tmp_path):
+    """restartK...~NAME: the restarts write their tokens through the one-layer second drafter warm-NAME.pt in
+    real decoding, with no predicted states; the text is the same as the plain draft's."""
+    from dflash.redraft import Restarts, dflash_generate_redraft
+    from dflash.restart_layers import RestartLayers, save_restart_layers
+    from nexus.redraft_long import make_method
+
+    target, draft = make_models(layers=3)
+    plain, length = answer(target, draft, budget=200)
+    reader = RestartLayers(draft, count=1, rank=4, reveal=True)
+    torch.manual_seed(3)
+    with torch.no_grad():
+        for adapter in reader.adapters:
+            adapter.up.normal_(std=0.3)
+    save_restart_layers(str(tmp_path / "warm-small.pt"), reader)
+    method = make_method("restart3n~small", str(tmp_path), like=draft)
+    assert isinstance(method, Restarts) and method.stand_in == "none" and method.second is not None
+    assert method.second.reveal and len(method.second.layers) == 1
+    with pytest.raises(ValueError):
+        make_method("tree15~small", str(tmp_path), like=draft)
+    prompt = torch.tensor([[1, 2, 3, 4, 5]])
+    with_it = dflash_generate_redraft(draft, target, prompt, 200, None, improver=method, block_size=BLOCK, return_stats=True)
+    method.close()
+    assert torch.equal(with_it.output_ids, plain.output_ids)
+    assert len(with_it.acceptance_lengths) <= len(plain.acceptance_lengths)

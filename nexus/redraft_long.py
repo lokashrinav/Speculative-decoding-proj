@@ -376,6 +376,18 @@ def make_method(name, ckpt_dir, like=None):
 
             method.second = load_restart_layers(os.path.join(ckpt_dir, f"warm-{second}.pt"), like)[0].merge()
         return method
+    if "~" in name and "@" not in name and name.startswith("restart"):
+        # restartK...~SECOND: a restart that writes its new tokens through the tiny second drafter
+        # warm-SECOND.pt (dflash/restart_layers.py) instead of the whole drafter: the small second
+        # drafter run as a real second drafter, at the K likely breaks, with no predicted states.
+        from dflash.restart_layers import load_restart_layers
+
+        base, _, small = name.partition("~")
+        method = make_method(base, ckpt_dir, like)
+        if not isinstance(method, Restarts):
+            raise ValueError(f"cannot read the method {name}: ~SECOND goes after a restart")
+        method.second = load_restart_layers(os.path.join(ckpt_dir, f"warm-{small}.pt"), like)[0].merge()
+        return method
     body, _, second = name.partition("@")
     model = saved(second) if second else None
     found = re.fullmatch(r"self-keep(\d+|confidence)", body)
