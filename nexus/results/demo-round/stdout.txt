@@ -1,0 +1,308 @@
+{"question": 0, "tokens": 145, "same_text": true, "plain_rounds": 31, "plain_seconds": 1.792, "dlayer_rounds": 23, "dlayer_seconds": 1.475}
+{"question": 1, "tokens": 211, "same_text": true, "plain_rounds": 35, "plain_seconds": 2.02, "dlayer_rounds": 34, "dlayer_seconds": 2.315}
+{"question": 2, "tokens": 304, "same_text": true, "plain_rounds": 53, "plain_seconds": 3.058, "dlayer_rounds": 46, "dlayer_seconds": 2.962}
+{"question": 3, "tokens": 222, "same_text": true, "plain_rounds": 50, "plain_seconds": 2.885, "dlayer_rounds": 41, "dlayer_seconds": 2.635}
+====================================================================================================
+question 3, round 5, 95 tokens into the text
+
+QUESTION:
+<|im_start|>user
+Tim has a box with 7 blue shoe boxes and 9 red shoe boxes. If he uses 3 blue shoeboxes and 1/3 red of his shoeboxes to go fishing, how many red and blue shoe boxes are left in Tim's box?
+Please reason step by step, and put your final answer within \boxed{}.<|im_end|>
+<|im_start|>assistant
+<think>
+
+</think>
+
+TEXT SO FAR (last 40 tokens): 'We are given:\n\n- Tim has **7 blue shoe boxes**.\n- Tim'
+
+FIRST DRAFT (what plain DFlash checks; position: token, drafter confidence):
+   1: ' has'  (0.98)
+   2: ' **'  (1.00)
+   3: '9'  (1.00)
+   4: ' shoe'  (0.52)
+   5: ' shoe'  (1.00)
+   6: ' boxes'  (0.99)
+   7: '**'  (1.00)
+   8: '.\n'  (0.92)
+   9: '-'  (1.00)
+  10: ' He'  (0.95)
+  11: ' uses'  (0.85)
+  12: ' **'  (0.92)
+  13: '3'  (0.91)
+  14: ' blue'  (0.96)
+  15: ' shoe'  (0.93)
+  target accepts 3 of these: ' has **9'
+
+WHAT THE TARGET ACTUALLY WRITES NEXT: ' has **9 red shoe boxes**.\n- He uses **3 blue shoe boxes**.\n- He'
+
+DLAYER'S BRANCHES (at its 4 likely breaks):
+  break at position 4: first draft had ' shoe', DLayer swapped in ' red'
+    branch: ' has **9 red shoe boxes**.\n- He **33 blue shoe'
+    target accepts 10: ' has **9 red shoe boxes**.\n- He'
+  break at position 11: first draft had ' uses', DLayer swapped in ' **'
+    branch: ' has **9 shoe shoe boxes**.\n- He **33 blue shoe'
+    target accepts 3: ' has **9'
+  break at position 8: first draft had '.\n', DLayer swapped in '.\n\n'
+    branch: ' has **9 shoe shoe boxes**.\n\n- He uses **3 blue shoe'
+    target accepts 3: ' has **9'
+  break at position 13: first draft had '3', DLayer swapped in ' **'
+    branch: ' has **9 shoe shoe boxes**.\n- He uses ** **3 shoe'
+    target accepts 3: ' has **9'
+
+RESULT: plain DFlash accepts 3 draft tokens this round, DLayer 10 (the round produced 11 tokens, counting the target's own next token)
+
+====================================================================================================
+question 2, round 26, 255 tokens into the text
+
+QUESTION:
+<|im_start|>user
+A wooden bridge can carry no more than 5000 pounds. A delivery truck filled with identical boxes, each weighing 15 pounds, will pass over the bridge. The combined weight of the driver and the empty truck is 3755 pounds. What is the maximum number of boxes which can be loaded onto the truck while not exceeding the bridge's weight limit?
+Please reason step by step, and put your final answer within \boxed{}.<|im_end|>
+<|im_start|>assistant
+<think>
+
+</think>
+
+TEXT SO FAR (last 40 tokens): '### Step 2: Determine how much weight is already on the bridge\n\nThe **truck and driver together weigh 3755 pounds**.\n\nSo, the **remaining weight capacity** for the boxes'
+
+FIRST DRAFT (what plain DFlash checks; position: token, drafter confidence):
+   1: ' is'  (0.99)
+   2: ':\n\n'  (0.97)
+   3: '$$'  (0.96)
+   4: '\n'  (0.99)
+   5: '5'  (0.56)
+   6: '0'  (0.82)
+   7: '0'  (0.86)
+   8: '0'  (0.93)
+   9: ' -'  (0.98)
+  10: ' '  (0.96)
+  11: '5'  (0.48)
+  12: '7'  (0.89)
+  13: '5'  (0.94)
+  14: '5'  (0.92)
+  15: ' ='  (0.60)
+  target accepts 10 of these: ' is:\n\n$$\n5000 - '
+
+WHAT THE TARGET ACTUALLY WRITES NEXT: ' is:\n\n$$\n5000 - 3755 = 1245'
+
+DLAYER'S BRANCHES (at its 4 likely breaks):
+  break at position 5: first draft had '5', DLayer swapped in '\\'
+    branch: ' is:\n\n$$\n\\000 - 5755 ='
+    target accepts 4: ' is:\n\n$$\n'
+  break at position 11: first draft had '5', DLayer swapped in '3'
+    branch: ' is:\n\n$$\n5000 - 3755 ='
+    target accepts 15: ' is:\n\n$$\n5000 - 3755 ='
+  break at position 6: first draft had '0', DLayer swapped in 'text'
+    branch: ' is:\n\n$$\n5text00 - 0755 ='
+    target accepts 5: ' is:\n\n$$\n5'
+  break at position 7: first draft had '0', DLayer swapped in '{'
+    branch: ' is:\n\n$$\n50{5000755 ='
+    target accepts 6: ' is:\n\n$$\n50'
+
+RESULT: plain DFlash accepts 10 draft tokens this round, DLayer 15 (the round produced 16 tokens, counting the target's own next token)
+
+====================================================================================================
+question 2, round 28, 287 tokens into the text
+
+QUESTION:
+<|im_start|>user
+A wooden bridge can carry no more than 5000 pounds. A delivery truck filled with identical boxes, each weighing 15 pounds, will pass over the bridge. The combined weight of the driver and the empty truck is 3755 pounds. What is the maximum number of boxes which can be loaded onto the truck while not exceeding the bridge's weight limit?
+Please reason step by step, and put your final answer within \boxed{}.<|im_end|>
+<|im_start|>assistant
+<think>
+
+</think>
+
+TEXT SO FAR (last 40 tokens): ' the **remaining weight capacity** for the boxes is:\n\n$$\n5000 - 3755 = 1245 \\text{ pounds}\n$$\n\n---\n\n### Step 3'
+
+FIRST DRAFT (what plain DFlash checks; position: token, drafter confidence):
+   1: ':'  (1.00)
+   2: ' Calculate'  (0.45)
+   3: ' how'  (0.69)
+   4: ' many'  (0.91)
+   5: ' boxes'  (0.81)
+   6: ' boxes'  (0.64)
+   7: ' can'  (0.63)
+   8: ' be'  (0.61)
+   9: ' be'  (0.56)
+  10: ' box'  (0.33)
+  11: ' box'  (0.33)
+  12: '1'  (0.22)
+  13: '1'  (0.67)
+  14: '5'  (0.67)
+  15: ' pounds'  (0.58)
+  target accepts 1 of these: ':'
+
+WHAT THE TARGET ACTUALLY WRITES NEXT: ': Determine how many boxes can be loaded\n\nEach box weighs **15 pounds**. So,'
+
+DLAYER'S BRANCHES (at its 4 likely breaks):
+  break at position 2: first draft had ' Calculate', DLayer swapped in ' Determine'
+    branch: ': Determine how many boxes can can canEach box box box115'
+    target accepts 6: ': Determine how many boxes can'
+  break at position 3: first draft had ' how', DLayer swapped in ' the'
+    branch: ': Calculate the maximum of boxes can canEach box box box115'
+    target accepts 1: ':'
+  break at position 6: first draft had ' boxes', DLayer swapped in ' can'
+    branch: ': Calculate how many boxes can be loadedEach box box box115'
+    target accepts 1: ':'
+  break at position 5: first draft had ' boxes', DLayer swapped in ' of'
+    branch: ': Calculate how many of boxes can canEach box box box115'
+    target accepts 1: ':'
+
+RESULT: plain DFlash accepts 1 draft tokens this round, DLayer 6 (the round produced 7 tokens, counting the target's own next token)
+
+====================================================================================================
+question 3, round 17, 154 tokens into the text
+
+QUESTION:
+<|im_start|>user
+Tim has a box with 7 blue shoe boxes and 9 red shoe boxes. If he uses 3 blue shoeboxes and 1/3 red of his shoeboxes to go fishing, how many red and blue shoe boxes are left in Tim's box?
+Please reason step by step, and put your final answer within \boxed{}.<|im_end|>
+<|im_start|>assistant
+<think>
+
+</think>
+
+TEXT SO FAR (last 40 tokens): '- He uses **1/3 of his red shoe boxes**.\n\nWe are to find how many **red and blue shoe boxes are left** after he uses some.\n\n---\n\n### Step 1: Determine'
+
+FIRST DRAFT (what plain DFlash checks; position: token, drafter confidence):
+   1: ' how'  (0.83)
+   2: ' many'  (0.98)
+   3: ' blue'  (0.76)
+   4: ' shoe'  (0.84)
+   5: ' boxes'  (0.62)
+   6: ' are'  (0.52)
+   7: ' left'  (0.77)
+   8: '.\n\n'  (0.24)
+   9: 'He'  (0.40)
+  10: ' uses'  (0.42)
+  11: ' '  (0.39)
+  12: ' blue'  (0.73)
+  13: ' blue'  (0.88)
+  14: ' shoe'  (0.33)
+  15: '.\n\n'  (0.14)
+  target accepts 2 of these: ' how many'
+
+WHAT THE TARGET ACTUALLY WRITES NEXT: ' how many red shoe boxes are used\n\nHe uses **1/3 of his red shoe boxes**'
+
+DLAYER'S BRANCHES (at its 4 likely breaks):
+  break at position 5: first draft had ' boxes', DLayer swapped in ' are'
+    branch: ' how many blue shoe are left left.\n\nHe blue blue blue blue blue shoe'
+    target accepts 2: ' how many'
+  break at position 3: first draft had ' blue', DLayer swapped in ' red'
+    branch: ' how many red shoe boxes are leftHeHe blue blue blue blue blue shoe'
+    target accepts 6: ' how many red shoe boxes are'
+  break at position 1: first draft had ' how', DLayer swapped in ' the'
+    branch: ' the many blue shoe boxes are leftHeHe blue blue blue blue blue shoe'
+    target accepts 0: ''
+  break at position 6: first draft had ' are', DLayer swapped in ' left'
+    branch: ' how many blue shoe boxes left leftHeHe blue blue blue blue blue shoe'
+    target accepts 2: ' how many'
+
+RESULT: plain DFlash accepts 2 draft tokens this round, DLayer 6 (the round produced 7 tokens, counting the target's own next token)
+
+====================================================================================================
+question 0, round 14, 161 tokens into the text
+
+QUESTION:
+<|im_start|>user
+Jared is trying to increase his typing speed. He starts with 47 words per minute (WPM). After some lessons the next time he tests his typing speed it has increased to 52 WPM. If he continues to increase his typing speed once more by 5 words, what will be the average of the three measurements?
+Please reason step by step, and put your final answer within \boxed{}.<|im_end|>
+<|im_start|>assistant
+<think>
+
+</think>
+
+TEXT SO FAR (last 40 tokens): ' WPM**\n- Third test: **52 + 5 = 57 WPM**\n\nWe are asked to find the **average of the three measurements**.\n\n---\n\n### Step 1: Add'
+
+FIRST DRAFT (what plain DFlash checks; position: token, drafter confidence):
+   1: ' the'  (0.47)
+   2: ' the'  (0.52)
+   3: ' speeds'  (0.77)
+   4: ' speeds'  (0.59)
+   5: '$$'  (0.74)
+   6: '\n'  (0.99)
+   7: '\\'  (0.85)
+   8: 'text'  (0.99)
+   9: '{'  (0.99)
+  10: 'Average'  (0.88)
+  11: '}'  (0.87)
+  12: ' ='  (0.43)
+  13: ' ='  (0.67)
+  14: ' \\'  (0.46)
+  15: '7'  (0.31)
+  target accepts 1 of these: ' the'
+
+WHAT THE TARGET ACTUALLY WRITES NEXT: ' the three speeds together\n\n$$\n47 + 52 + 57 = 1'
+
+DLAYER'S BRANCHES (at its 4 likely breaks):
+  break at position 1: first draft had ' the', DLayer swapped in ' up'
+    branch: ' up the three together\n\n\n\\text{Average}} = \\ \\'
+    target accepts 0: ''
+  break at position 2: first draft had ' the', DLayer swapped in ' three'
+    branch: ' the three speeds together\n\n\n\\text{Average}} = \\ \\'
+    target accepts 5: ' the three speeds together\n\n'
+  break at position 4: first draft had ' speeds', DLayer swapped in ' together'
+    branch: ' the the speeds together\n\n\n\ntext{Average}} = \\ \\'
+    target accepts 1: ' the'
+  break at position 3: first draft had ' speeds', DLayer swapped in ' three'
+    branch: ' the the three speeds\n\n$$\ntext{Average}} = \\ \\'
+    target accepts 1: ' the'
+
+RESULT: plain DFlash accepts 1 draft tokens this round, DLayer 5 (the round produced 6 tokens, counting the target's own next token)
+
+====================================================================================================
+question 3, round 20, 176 tokens into the text
+
+QUESTION:
+<|im_start|>user
+Tim has a box with 7 blue shoe boxes and 9 red shoe boxes. If he uses 3 blue shoeboxes and 1/3 red of his shoeboxes to go fishing, how many red and blue shoe boxes are left in Tim's box?
+Please reason step by step, and put your final answer within \boxed{}.<|im_end|>
+<|im_start|>assistant
+<think>
+
+</think>
+
+TEXT SO FAR (last 40 tokens): ' and blue shoe boxes are left** after he uses some.\n\n---\n\n### Step 1: Determine how many red shoe boxes are used\n\nHe uses **1/3 of his red shoe boxes**.\n\n$$'
+
+FIRST DRAFT (what plain DFlash checks; position: token, drafter confidence):
+   1: '\n'  (1.00)
+   2: '\\'  (0.99)
+   3: 'frac'  (0.72)
+   4: '{'  (1.00)
+   5: '1'  (0.95)
+   6: '/'  (0.70)
+   7: '3'  (1.00)
+   8: '}'  (0.83)
+   9: ' \\'  (0.45)
+  10: ' shoe'  (0.19)
+  11: ' shoe'  (0.42)
+  12: ' ='  (0.18)
+  13: ' ='  (0.21)
+  14: ' \\'  (0.28)
+  15: ' \\'  (0.33)
+  target accepts 5 of these: '\n\\frac{1'
+
+WHAT THE TARGET ACTUALLY WRITES NEXT: '\n\\frac{1}{3} \\times 9 = 3 \\text{ red shoe'
+
+DLAYER'S BRANCHES (at its 4 likely breaks):
+  break at position 3: first draft had 'frac', DLayer swapped in 'text'
+    branch: '\n\\text{1/3} \\ of of \\ \\ \\ \\'
+    target accepts 2: '\n\\'
+  break at position 9: first draft had ' \\', DLayer swapped in ' shoe'
+    branch: '\n\\frac{1/3} shoetimes of \\ \\ \\ \\'
+    target accepts 5: '\n\\frac{1'
+  break at position 6: first draft had '/', DLayer swapped in '}{'
+    branch: '\n\\frac{1}{3} \\ \\ of \\ \\ \\ \\'
+    target accepts 9: '\n\\frac{1}{3} \\'
+  break at position 10: first draft had ' shoe', DLayer swapped in 'times'
+    branch: '\n\\frac{1/3} \\times of{{ \\ \\'
+    target accepts 5: '\n\\frac{1'
+
+RESULT: plain DFlash accepts 5 draft tokens this round, DLayer 9 (the round produced 10 tokens, counting the target's own next token)
+
+====================================================================================================
+WHOLE ANSWERS: [{"question": 0, "tokens": 145, "same_text": true, "plain_rounds": 31, "plain_seconds": 1.792, "dlayer_rounds": 23, "dlayer_seconds": 1.475}, {"question": 1, "tokens": 211, "same_text": true, "plain_rounds": 35, "plain_seconds": 2.02, "dlayer_rounds": 34, "dlayer_seconds": 2.315}, {"question": 2, "tokens": 304, "same_text": true, "plain_rounds": 53, "plain_seconds": 3.058, "dlayer_rounds": 46, "dlayer_seconds": 2.962}, {"question": 3, "tokens": 222, "same_text": true, "plain_rounds": 50, "plain_seconds": 2.885, "dlayer_rounds": 41, "dlayer_seconds": 2.635}]
+TOTALS: {"tokens": 882, "plain_rounds": 169, "plain_seconds": 9.754999999999999, "dlayer_rounds": 144, "dlayer_seconds": 9.387}
+tokens per round: plain 5.22, DLayer 6.12
