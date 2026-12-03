@@ -73,7 +73,10 @@ def main():
     tail = getattr(second, "alternative_tail", None)
 
     def words(ids):
-        return [tokenizer.decode([token]) for token in ids]
+        return [tokenizer.decode([token]) for token in ids if token >= 0]
+
+    def text(ids):
+        return tokenizer.decode([token for token in ids if token >= 0])
 
     def decode(improver, prompt, follow=None):
         trainers["plain"].begin()
@@ -107,11 +110,12 @@ def main():
             first = leading(chain, truth)
             branches = []
             for row in record["rows"] or []:
-                split = next((at for at in range(len(chain)) if row[at] != chain[at]), len(chain))
+                split = next((at for at in range(min(len(row), len(chain))) if row[at] != chain[at]), len(chain))
                 if split < 1 or split >= len(chain):
                     continue
                 if tail is not None:
                     row = row[: split + 1 + tail]
+                row = row[: next((at for at, token in enumerate(row) if token < 0), len(row))]     # -1: nothing written
                 branches.append({"split": split, "row": row, "accepted": leading(row, truth)})
             if not branches:
                 continue
@@ -129,18 +133,18 @@ def main():
         record = entry["record"]
         chain = record["chain"]
         lines += ["=" * 100, f"question {entry['question']}, round {entry['round']}, {entry['start']} tokens into the text",
-                  "", "QUESTION:", entry["prompt"].strip(), "", "TEXT SO FAR (last 40 tokens): " + repr(tokenizer.decode(entry["context"])),
+                  "", "QUESTION:", entry["prompt"].strip(), "", "TEXT SO FAR (last 40 tokens): " + repr(text(entry["context"])),
                   "", "FIRST DRAFT (what plain DFlash checks; position: token, drafter confidence):"]
         lines += [f"  {at:2d}: {word!r}  ({record['confidence'][at - 1]:.2f})" for at, word in enumerate(words(chain[1:]), 1)]
-        lines += [f"  target accepts {entry['first']} of these: {tokenizer.decode(chain[1 : 1 + entry['first']])!r}", "",
-                  "WHAT THE TARGET ACTUALLY WRITES NEXT: " + repr(tokenizer.decode(entry["truth"][:20])), "",
+        lines += [f"  target accepts {entry['first']} of these: {text(chain[1 : 1 + entry['first']])!r}", "",
+                  "WHAT THE TARGET ACTUALLY WRITES NEXT: " + repr(text(entry["truth"][:20])), "",
                   "DLAYER'S BRANCHES (at its 4 likely breaks):"]
         for branch in entry["branches"]:
             row, split = branch["row"], branch["split"]
-            lines += [f"  break at position {split}: first draft had {tokenizer.decode([chain[split]])!r}, "
-                      f"DLayer swapped in {tokenizer.decode([row[split]])!r}",
-                      f"    branch: {tokenizer.decode(row[1:])!r}",
-                      f"    target accepts {branch['accepted']}: {tokenizer.decode(row[1 : 1 + branch['accepted']])!r}"]
+            lines += [f"  break at position {split}: first draft had {text([chain[split]])!r}, "
+                      f"DLayer swapped in {text([row[split]])!r}",
+                      f"    branch: {text(row[1:])!r}",
+                      f"    target accepts {branch['accepted']}: {text(row[1 : 1 + branch['accepted']])!r}"]
         lines += ["", f"RESULT: plain DFlash accepts {entry['first']} draft tokens this round, DLayer {entry['best']} "
                   f"(the round produced {entry['produced']} tokens, counting the target's own next token)", ""]
     totals = {key: sum(s[key] for s in summary) for key in ("tokens", "plain_rounds", "plain_seconds", "dlayer_rounds", "dlayer_seconds")}
