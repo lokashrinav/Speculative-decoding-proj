@@ -3,7 +3,7 @@
 A second drafter (restart_layers.py) corrects the first run's probabilities at a place once it knows
 the tokens before the place. Trained at every place it is right far more often than the first run
 after a branch has left the first run's first choices, but its pass through a layer costs more of a
-round than the tokens it adds (docs/SECOND_DRAFTER_RESEARCH.md). Most of what "knowing the tokens
+round than the tokens it adds (docs/notes/SECOND_DRAFTER_RESEARCH.md). Most of what "knowing the tokens
 before" gives lies in the token right before and the one before that (DSpark's pair table gets
 nearly what its recurrent head gets, arXiv 2607.05147). That part needs no pass:
 
@@ -42,7 +42,7 @@ class PairScores(nn.Module):
         # first choice there. Without it the scores cannot tell a token the first run was sure of (nothing to
         # correct: its states were made expecting it) from one it did not expect; on the same rounds they got less
         # far than DDTree in 13% of the rounds and shortened the chain of first choices
-        # (docs/SECOND_DRAFTER_RESEARCH.md, the diagnosis). The three numbers scale the token's code, by 1 at the
+        # (docs/notes/SECOND_DRAFTER_RESEARCH.md, the diagnosis). The three numbers scale the token's code, by 1 at the
         # start; they are numbers of a place's candidate, so the tables keep their form.
         # To learn which of the three numbers matter, and whether they matter as a shape (one scale per rank) or
         # only as a strength (one scale for the whole code): sure_inputs names the numbers kept, "all" or a
@@ -71,7 +71,7 @@ class PairScores(nn.Module):
             self.sure_before, self.sure_two = scale(), scale()
         # branch: the strength of the whole correction is a learned function of how far the branch has strayed from
         # the first run's path of first choices, which a flag about the token before cannot say (the first run's
-        # states get staler with every token of a detour, docs/WHY_A_SECOND_DRAFT_HELPS.md): four numbers of the
+        # states get staler with every token of a detour, docs/notes/WHY_A_SECOND_DRAFT_HELPS.md): four numbers of the
         # branch, branch_inputs(): places since its first fork, places since its last fork, forks so far, and the
         # sum over its tokens of the first run's log-probability of the token taken minus its first choice's.
         # The gate is 1 + tanh(mlp(numbers)), 1 at the start.

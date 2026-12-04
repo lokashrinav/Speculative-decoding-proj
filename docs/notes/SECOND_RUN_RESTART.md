@@ -287,7 +287,7 @@ the real states 3.69 (2.11).
 
 What a restart needs is made in the target's deep layers at that place of the text.
 
-**What the second run costs in real decoding (November 18).** See `docs/DIRECTION.md`, "Where the
+**What the second run costs in real decoding (November 18).** See `docs/notes/DIRECTION.md`, "Where the
 plan stands (November 18, midday UTC)": the second drafter pass is the cost (15 ms of the 20 ms a
 round grew by), the extra tokens in the check are nearly free, and a gate on the first draft's
 confidence does not help. The states the LAST check computed on rejected draft tokens are real

@@ -41,7 +41,7 @@ from nexus.redraft_long import find_drafter  # noqa: E402
 from nexus.replay_memory import load_answers  # noqa: E402
 from nexus.train_every import _positions, _sees  # noqa: E402
 
-TREE_MS = 1.6          # DDTree's build, measured (docs/DIRECTION.md, November 18)
+TREE_MS = 1.6          # DDTree's build, measured (docs/notes/DIRECTION.md, November 18)
 
 
 def projected_context(drafter, features, low, high):

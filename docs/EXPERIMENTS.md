@@ -64,7 +64,7 @@ Script: `nexus/redraft_long.py` (replay), `nexus/live_speed.py` (real decoding o
 Jobs: `tree-replay-pub-*` and `tree-replay-opd-*` for the swap and the full second run;
 `live-swap-pub-0`, `live-swap-opd-0`, `live-swap-opd-1` for the swap in real decoding.
 Numbers: plain 3.31; the swap 3.93 (+18.8%, 0.8 ms); the full second run 3.98 (+20.2%, 13.2 ms).
-Record: B1, B4, B5. Write-up of the time: `docs/WHY_A_SECOND_DRAFT_HELPS.md`.
+Record: B1, B4, B5. Write-up of the time: `docs/notes/WHY_A_SECOND_DRAFT_HELPS.md`.
 
 ## Experiment 2. Does the second run write the ending badly, or is the ending worth little?
 
@@ -72,7 +72,7 @@ Question: what does the restart need?
 Script: `nexus/restart_probe.py`. Jobs: `restart-pub-0`, `restart-opd-0` (the E1 study with the
 states real, absent, repeated, nearest only, noised), `probe-shift-pub-0`, `probe-shift-opd-0`.
 Numbers: tokens only 0.59 (public) / 0.93 (Draft-OPD); with the target's real hidden states
-2.17 / 3.65. Record: B2, B3. Write-up of the time: `docs/SECOND_RUN_RESTART.md`.
+2.17 / 3.65. Record: B2, B3. Write-up of the time: `docs/notes/SECOND_RUN_RESTART.md`.
 
 ## Experiment 3. Can a small network predict the missing hidden states?
 
@@ -101,7 +101,7 @@ four layers against DDTree and the pair network, same answers).
 Numbers: fork accuracy 21.0% (first draft), 49.1% (one layer), 55.6% (two), 57.3% (four); replay
 8.21 / 8.35 / 8.48 tokens a round (8.71 and 8.98 correcting every node); real speed +21.3% /
 +10.7% / −0.6% over plain at 6.9 / 16 / 27 ms a pass; DDTree +21.2% on the same 3 answers.
-Record: C1, C5. Write-up of the time: `docs/SECOND_DRAFTER_RESEARCH.md`.
+Record: C1, C5. Write-up of the time: `docs/notes/SECOND_DRAFTER_RESEARCH.md`.
 
 ## Experiment 5. What does a pass-free lookup table get?
 
@@ -183,7 +183,7 @@ Where the missing tokens sit: `diag6-rank`, 55% ranked 33 to 64, 24% at 65 to 12
 Learning during the answer and the long-text window (`nexus/adapt_drafter.py`,
 `nexus/online_bank.py`, `nexus/train_adapter.py`; jobs `adapt-*`, `amount2-*`, `kinds2-*`,
 `online-bank2-*`, `lora-offline-*`, `sharp-*`, `burst-*`, `cheap-*`, `tune32-*`, `val32-*`): a
-line closed in mid November, written up in `docs/LEARNING_DURING_THE_ANSWER.md` (record B8).
+line closed in mid November, written up in `docs/notes/LEARNING_DURING_THE_ANSWER.md` (record B8).
 
 The gate on when to run a second pass (`nexus/gate_pipeline.py`, `nexus/fit_gate.py`; jobs
 `gate-*`): superseded by the trees.

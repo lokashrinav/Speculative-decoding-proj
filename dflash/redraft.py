@@ -559,7 +559,7 @@ class Restarts:
 
     With the right token at the break, what the first draft has after it is rarely right, and a
     second pass that rewrites it inside the block does little better: the drafter writes well only
-    where it has the target's hidden states of the text before (docs/WHY_A_SECOND_DRAFT_HELPS.md).
+    where it has the target's hidden states of the text before (docs/notes/WHY_A_SECOND_DRAFT_HELPS.md).
     So this second run does what the next round does. For each of the k most likely breaks (after
     i accepted draft tokens) it starts a NEW block at the drafter's second choice for token i + 1
     and writes a whole block after it, all restarts in one drafter pass. The target checks the

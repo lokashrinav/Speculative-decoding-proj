@@ -2,7 +2,7 @@
 
     python nexus/restart_probe.py --data-dir ~/specdec-data/long1 --results-dir nexus/results/NAME
 
-The study of why a second draft helps (docs/WHY_A_SECOND_DRAFT_HELPS.md) found that with the right
+The study of why a second draft helps (docs/notes/WHY_A_SECOND_DRAFT_HELPS.md) found that with the right
 token at the break the first draft's old tokens give 0.55 more tokens, a second pass that rewrites
 them inside the block 0.64, and the drafter in the next round, with the target's hidden states,
 2.03. So the one thing a second run can add that a swapped token or a tree cannot is a RESTART: the

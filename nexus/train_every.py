@@ -6,8 +6,8 @@
 The second drafter (dflash/restart_layers.py) is a copy of the drafter's last layers that goes on from
 the first run and reads the tokens of a branch. nexus/train_second.py trained it only where the first
 draft broke, on the right token, on a few hundred answers; it then added nothing to a tree that
-already uses counts (docs/DIRECTION.md). The second passes that work in print are trained otherwise
-(docs/SECOND_DRAFTER_RESEARCH.md), and this script follows them:
+already uses counts (docs/notes/DIRECTION.md). The second passes that work in print are trained otherwise
+(docs/notes/SECOND_DRAFTER_RESEARCH.md), and this script follows them:
 
   - EVERY place, with the TRUE tokens before it (D2SD, arXiv 2606.04446; D-Loop, 2610.06011; Weaver,
     2607.06763). A place of a tree only matters when every token before it was accepted, so the tokens

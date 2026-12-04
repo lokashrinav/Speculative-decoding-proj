@@ -229,7 +229,7 @@ also on answers twice as long as any they were taught on (they were taught on an
 tokens per round at 24k+ in about 159 ms: 29.1 tokens per second).
 
 The same replays with the better drafter (`long-opd`) were not run: on Nov 17 the question of the
-day became why a second draft helps (docs/WHY_A_SECOND_DRAFT_HELPS.md, to come), and the jobs
+day became why a second draft helps (docs/notes/WHY_A_SECOND_DRAFT_HELPS.md, to come), and the jobs
 queued for them were given that work. Their benchmark shards are queued again as `long-opd-0b` to
 `long-opd-3b`.
 

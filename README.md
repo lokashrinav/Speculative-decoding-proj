@@ -4,24 +4,37 @@ Shrinav Loka and Frank. Speculative decoding on Qwen3-4B with the DFlash block d
 
 Speculative decoding lets a small drafter guess a block of tokens that the large target model checks in one pass. This project asked what a second drafting pass in the same round really adds, and whether anything cheaper gets the same gain.
 
-## Where the project stands (November 30, 2026)
+## Results
 
-The answer, in short: a second draft helps because it hands the target one more candidate token at the place where the first draft breaks. The new ending it writes after that token is bad, because the target's hidden states for the new tokens do not exist yet in that round, and no second pass we built (untrained, with predicted states, one to four layers of the drafter, or D2SD's separately retrained drafter) pays for its time against DDTree, a free tree built from the first draft's own scores. What does pay is a small network that rescores that tree with no second pass, told whether the token before each place was the first draft's own first choice. On 40 standard benchmark prompts it is 28.8% faster than the plain draft against 15.2% for DDTree and 25.0% for DForkTree's count table (scoring recorded as a CUDA graph); on 30 long thinking answers, 32.9% against 25.0% and 30.7% (eager).
+A second draft helps because it gives the target one more candidate token at the place where the first draft breaks. The new tokens it writes after that candidate are weak, because the target's hidden states for them do not exist yet in that round. No second pass we built paid for its time against DDTree, a free tree built from the first draft's own scores. That includes an untrained pass, a pass with predicted states, one to four layers of the drafter, and D2SD's retrained second drafter.
 
-- [`docs/REPORT_DRAFT.md`](docs/REPORT_DRAFT.md): the report, ten experiments in order.
-- [`docs/EXPERIMENTS.md`](docs/EXPERIMENTS.md): for each experiment of the report, the script, the jobs, the weights and the numbers, and a map of the repository.
-- [`docs/PROJECT_RECORD.md`](docs/PROJECT_RECORD.md): the full record of every experiment since September with setup, inputs, metric, timing and evidence, the literature readings, and the proposals not run.
+What did pay is a small network that rescores DDTree's candidates without a second pass. It is told whether the token before each place was the first draft's own first choice. Speed over the plain draft:
 
-The earlier write-ups (`docs/DIRECTION.md`, `docs/WHY_A_SECOND_DRAFT_HELPS.md`, `docs/SECOND_RUN_RESTART.md`, `docs/SECOND_DRAFTER_RESEARCH.md`, `docs/LEARNING_DURING_THE_ANSWER.md`) are the working notes of each stage and are kept as they were written; where a number there differs from the record, the record is the one reconciled.
+| Method | 40 benchmark prompts (CUDA graph) | 30 long thinking answers (eager) |
+|---|---|---|
+| DDTree | +15.2% | +25.0% |
+| Count table (DForkTree) | +25.0% | +30.7% |
+| Small network with the flag | +28.8% | +32.9% |
+
+## DLayer: a one-layer second drafter
+
+DLayer is the cheapest second drafter we built. It is a LoRA-tuned copy of the drafter's last layer that restarts at the four likeliest breaks and reuses what the first pass computed, so its pass costs about 5 to 7 ms a round. On 12 validation answers it gets most of the whole drafter's restart quality without the target's states (0.86 of the next 3 tokens right, against 0.75 for the frozen whole drafter).
+
+In real decoding on 8 long answers (record C21), DLayer is 4.3% faster than the plain draft on its own. Inside DDTree's 63-node budget it is 8.5% faster, while DDTree alone is 22.4% faster, because its branches are worth fewer tokens than the DDTree nodes they replace. `nexus/demo_round.py` prints one real round of DLayer drafting in words (`nexus/results/demo-round/demo.txt`).
+
+## Where to read more
+
+- [`docs/REPORT_DRAFT.md`](docs/REPORT_DRAFT.md) is the report, with ten experiments in order.
+- [`docs/EXPERIMENTS.md`](docs/EXPERIMENTS.md) gives the script, jobs, weights and numbers for each experiment, and a map of the repository.
+- [`docs/PROJECT_RECORD.md`](docs/PROJECT_RECORD.md) is the full record of every experiment since September. Where a number elsewhere differs from it, the record is the reconciled one.
+- `docs/notes/` holds the working notes from each stage of the project, kept as they were written.
 
 ## What's here
 
 | Folder | Contents |
 |---|---|
 | [`docs/EXPERIMENTS.md`](docs/EXPERIMENTS.md) | The experiments of the report and where each one's code, jobs and results are. |
-| [`docs/DIRECTION.md`](docs/DIRECTION.md) | The working plan as of mid November. |
-| [`docs/WHY_A_SECOND_DRAFT_HELPS.md`](docs/WHY_A_SECOND_DRAFT_HELPS.md) | The controlled study of why a second draft helps. |
-| [`docs/LEARNING_DURING_THE_ANSWER.md`](docs/LEARNING_DURING_THE_ANSWER.md) | Long answers: learning during the answer, weights taught ahead of time, sharper attention, the window. |
+| `docs/notes/` | Working notes from each stage: the November plan, why a second draft helps, the second run, learning during the answer. |
 | `nexus/` | Everything that runs on the class GPU cluster: the runner (`runner.sh`), one job file per experiment in `queue/`, results in `results/`, and one script per kind of experiment (see `docs/EXPERIMENTS.md`). |
 | [`dflash/`](dflash/README.md) | The DFlash drafter we build on, real decoding with alternative drafts (`redraft.py`), the replay (`replay.py`), plus Frank's token-only secondary drafter. Install and usage notes there. |
 | [`editor-experiment/`](editor-experiment/README.md) | The earlier experiment: a 3M-parameter editor trained to imitate a full second drafting pass. |

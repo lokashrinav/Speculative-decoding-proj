@@ -119,7 +119,7 @@ Metric: "got past" is the share of breaks at which the target accepts the token 
 "tokens added" is the mean extra accepted tokens per round with a break; the first draft is always
 retained; all rounds with a break (99.3% of rounds on the public drafter, 97.0% on Draft-OPD).
 Timing: none in this entry (see B4 and B5).
-Evidence: `docs/WHY_A_SECOND_DRAFT_HELPS.md`, Results 1 to 5; jobs named there. Public drafter:
+Evidence: `docs/notes/WHY_A_SECOND_DRAFT_HELPS.md`, Results 1 to 5; jobs named there. Public drafter:
 the swap (second choice at the break, old rest, no second run) gets past 36.1% of breaks and adds
 0.646 tokens; the second run given the same token and rewriting the rest gets past 36.1% and adds
 0.673 (+0.03 per break, range 0.017 to 0.036); the same drafter re-run freely on its own draft
@@ -138,7 +138,7 @@ first draft already wrote; the "rest rewritten" row is a second run with the rig
 in decoding exist only after the next check).
 Metric: extra accepted tokens after the right token, per round with a break.
 Timing: none.
-Evidence: `docs/WHY_A_SECOND_DRAFT_HELPS.md`, Result 4 (public drafter): old tokens 0.55, rest
+Evidence: `docs/notes/WHY_A_SECOND_DRAFT_HELPS.md`, Result 4 (public drafter): old tokens 0.55, rest
 rewritten by a second run 0.64, the drafter of the next round with the target's real hidden
 states 2.03. Result 5 (Draft-OPD): with the right token, old rest 1.638, rest rewritten 1.826,
 then the real hidden states 3.996; real states minus rewritten rest = 2.17 [1.94, 2.37]. For late
@@ -160,7 +160,7 @@ state, all but the nearest, or the real ones with noise.
 Metric: tokens the target accepts after the right token when the drafter restarts there, per
 round with a break.
 Timing: none.
-Evidence: `docs/SECOND_RUN_RESTART.md`, E1 table. Public / Draft-OPD: real states 2.17 / 3.65;
+Evidence: `docs/notes/SECOND_RUN_RESTART.md`, E1 table. Public / Draft-OPD: real states 2.17 / 3.65;
 nothing 0.59 / 0.93; last state repeated 0.44 / 0.62; only the nearest real state 1.91 / 3.18;
 all but the nearest 1.28 / 2.38; noise at 25% of each dimension's spread 2.14 / 3.62, at 100%
 1.82 / 3.18, at 200% 1.11 / 2.10; for comparison the first draft's old tokens 0.55 / 0.64 and a
@@ -192,7 +192,7 @@ choice; "same drafter again" re-drafts freely with its first draft shown.
 Metric: more accepted tokens per round over the first draft alone, all rounds, original
 retained.
 Timing: extra drafter time per round measured in replay (the second run's pass), not full rounds.
-Evidence: `docs/WHY_A_SECOND_DRAFT_HELPS.md`, Result 6, second table. Same drafter again, one
+Evidence: `docs/notes/WHY_A_SECOND_DRAFT_HELPS.md`, Result 6, second table. Same drafter again, one
 redraft +5.3% (8.2 ms); same drafter again at four likely breaks +8.4% (12.8 ms); the swap at four
 likely breaks, no second run, +18.8% (0.8 ms); second choice at four likely breaks, rest
 rewritten by a second run, +20.2% (13.2 ms); the October add-on at four breaks +18.1% (13.0 ms),
@@ -217,7 +217,7 @@ Metric: real tokens per second over plain decoding, all rounds.
 Timing: full rounds; the check by amount of text: first draft alone 48.5 ms at 1,000 to 4,000
 tokens of text, 54.8 at 8,000, 73.9 at 12,000, 97.3 at 16,000, 135.9 at 24,000; with four
 alternatives of 4 tokens +0 to +3.5 ms; the mask costs 0.4 ms.
-Evidence: `docs/WHY_A_SECOND_DRAFT_HELPS.md`, Result 8; `docs/DIRECTION.md`, item 4. The swap
+Evidence: `docs/notes/WHY_A_SECOND_DRAFT_HELPS.md`, Result 8; `docs/notes/DIRECTION.md`, item 4. The swap
 gives +13% real tokens per second on the public drafter and +10% on Draft-OPD. Side finding: in
 16-bit arithmetic the tree-style check rounds differently from plain decoding and on about 0.6% of
 tokens a near tie flips, so no tree check matches plain decoding bit for bit. Conclusion
@@ -233,8 +233,8 @@ round); its targets at training time are the real vectors (oracle in training on
 Metric: tokens right of the three checked after the restart's first token; share of the gap
 between "nothing" and "real states" closed.
 Timing: none.
-Evidence: `docs/SECOND_RUN_RESTART.md`, "the second predictor's result" and "the states, final
-numbers" (`probe-more-opd-0`, `probe-more-pub-0`, 30 answers each); `docs/DIRECTION.md`, November
+Evidence: `docs/notes/SECOND_RUN_RESTART.md`, "the second predictor's result" and "the states, final
+numbers" (`probe-more-opd-0`, `probe-more-pub-0`, 30 answers each); `docs/notes/DIRECTION.md`, November
 18 night. Tokens accepted after the restart's first token, Draft-OPD (public drafter in brackets):
 nothing 0.97 (0.60), the predictor's states 2.01 (1.32), the target's real states 3.69 (2.11); the
 predictor closes about a third of the gap (an earlier probe on 12 answers: 2.07 against 1.11 and
@@ -256,7 +256,7 @@ with predicted states (B6's predictor), three tokens checked after each; DDTree 
 the first run's scores.
 Metric: tokens per round and real tokens per second, all rounds, original retained.
 Timing: draft, second run, check and the whole round, measured.
-Evidence: `docs/DIRECTION.md`, November 18 afternoon. Plain 4.82 tokens a round (draft 10.2 ms,
+Evidence: `docs/notes/DIRECTION.md`, November 18 afternoon. Plain 4.82 tokens a round (draft 10.2 ms,
 check 57.5) at 70.1 tokens per second; the second run 6.24 (+30%) with 14.7 ms of second run, 73.2
 tokens per second (+4%); DDTree 6.59 (+37%) for 1.6 ms, 88.1 tokens per second (+26%); DDTree with
 the second run on top 7.14 (+48%) for 17.3 ms, 78.2 tokens per second (+12%), slower than DDTree
@@ -273,7 +273,7 @@ Inputs: the drafter's extra weights update from the target's own choices during 
 oracle (the signal is what the target already wrote).
 Metric: real tokens per second; replay tokens per round for the cheaper variants.
 Timing: full rounds in Result 5; the cost of a learning step by text length in Result 4.
-Evidence: `docs/LEARNING_DURING_THE_ANSWER.md`, Results 1 to 9 and "Where this leaves the main
+Evidence: `docs/notes/LEARNING_DURING_THE_ANSWER.md`, Results 1 to 9 and "Where this leaves the main
 line". Showing the public drafter only the last 3,072 tokens: +25% real tokens per second (+61%
 beyond 8,000 tokens); add-on weights taught ahead of time: +42%; with the swap on top +42% and
 +59%. Learning during the answer loses in real time to weights taught once from as few as ten
@@ -298,7 +298,7 @@ Metric: of the three tokens checked after the restart's first token, how many ar
 per round in replay for the tree.
 Timing: a pass costs by its layers, about 1.7 ms each, and hardly by the restarts it holds
 (measured); the one-layer pass 6.9 ms in later real-speed runs.
-Evidence: `docs/DIRECTION.md`, November 18 night; `docs/SECOND_DRAFTER_RESEARCH.md`. One layer
+Evidence: `docs/notes/DIRECTION.md`, November 18 night; `docs/notes/SECOND_DRAFTER_RESEARCH.md`. One layer
 reading the tokens: 0.87 right of 3 with predicted states, 0.90 with real, 0.86 with none (the
 frozen whole drafter: 1.37 / 2.09 / 0.75). The layer learned evenly through its pass (0.65 to 0.95
 by fifths) and was still rising when the answers ran out; a second pass over the same answers
@@ -314,7 +314,7 @@ Inputs: the first run's candidates and a lookup of which token the target wrote 
 tokens in the training text; nothing trained; no oracle.
 Metric: tokens per round in replay (own rounds); real speed over plain, all rounds.
 Timing: the table lookup 2.3 to 3.1 ms a round; full rounds in the speed runs.
-Evidence: `docs/SECOND_DRAFTER_RESEARCH.md`, November 19 sections; `docs/DIRECTION.md`, "The
+Evidence: `docs/notes/SECOND_DRAFTER_RESEARCH.md`, November 19 sections; `docs/notes/DIRECTION.md`, "The
 second run on top of DForkTree's counts". Right after a fork 39.5% (first run 20.7%). Replay 8.31
 tokens a round against DDTree's 7.56. Real speed +28 to +30% over plain against DDTree's +21%.
 The one-layer second drafter on top of the counts: +3.4% tokens for 8 ms, not faster than the
@@ -333,7 +333,7 @@ first run's log-probability of it, whether it was the first choice, the first ch
 log-probability), all computed in the first pass; no oracle.
 Metric: accuracy right after a fork; tokens per round in replay; real speed, all rounds.
 Timing: the scores' tables and search 4.5 ms a round (eager, numpy search); full rounds.
-Evidence: `docs/SECOND_DRAFTER_RESEARCH.md`, "Pair scores: result" and "the first clear win";
+Evidence: `docs/notes/SECOND_DRAFTER_RESEARCH.md`, "Pair scores: result" and "the first clear win";
 `nexus/results/next2-replay`, `next3-speed`, `diag5-rows`. Fork accuracy: `opd-p1` 40.2%,
 `opd-p2` 42.4%, `opd-p2s` 47.5%. Replay (7 answers): `opd-p2` 8.19, `opd-p2s` 8.67. Real speed (3
 answers, same text): plain 5.80 tokens a round at 64.0 ms; DDTree 7.56 at 68.7 ms, +21.2%;
@@ -353,7 +353,7 @@ candidates; ranked first but the node budget went elsewhere; ranked 2nd to 4th; 
 lower); tokens per round; rounds further or less far than DDTree; "following the answer" tokens
 when only the best b children are kept at every node.
 Timing: none.
-Evidence: `nexus/results/next1-trace/trace.json`; `docs/SECOND_DRAFTER_RESEARCH.md`, "The
+Evidence: `nexus/results/next1-trace/trace.json`; `docs/notes/SECOND_DRAFTER_RESEARCH.md`, "The
 diagnosis" and the November 27 reading. DDTree: block end 7.2%, not a candidate 1.1%, ranked first
 not kept 8.6%, ranked 2 to 4 42.7%, ranked 5 or lower 40.4%. `opd-p2` against `opd-p2s`: 9.9% →
 11.9%, 9.9% → 12.1%, 13.5% → 12.5%, 38.4% → 38.6%, 28.3% → 24.9%. Against DDTree on the same
@@ -830,9 +830,9 @@ November 27 after it filled the folder and silenced the runner for three hours).
 restarts with one line on nexusclass01; jobs delete nothing; job code copies live under
 `/tmp/specdec-code-$USER/`.
 
-Records: `results/SUMMARY.md` (Part A, written November 3); `docs/WHY_A_SECOND_DRAFT_HELPS.md`
-(B1, B2, B4, B5); `docs/SECOND_RUN_RESTART.md` (B3, B6); `docs/LEARNING_DURING_THE_ANSWER.md`
-(B8); `docs/DIRECTION.md` (B7, C1, C2, day by day); `docs/SECOND_DRAFTER_RESEARCH.md` (C1 to C5,
+Records: `results/SUMMARY.md` (Part A, written November 3); `docs/notes/WHY_A_SECOND_DRAFT_HELPS.md`
+(B1, B2, B4, B5); `docs/notes/SECOND_RUN_RESTART.md` (B3, B6); `docs/notes/LEARNING_DURING_THE_ANSWER.md`
+(B8); `docs/notes/DIRECTION.md` (B7, C1, C2, day by day); `docs/notes/SECOND_DRAFTER_RESEARCH.md` (C1 to C5,
 Part D); `nexus/results/<job>/` (every job's status, answers, traces); `nexus/queue/<job>.sbatch`
 (what each job ran and why). Checkpoints on the cluster in `~/specdec-ckpt`: `warm-opd-e1/e2/e4/
 e1m1.pt`, `pairs-opd-p1/p2/p2s.pt`, `restart-opd-m0.pt`, and the drafters being trained.
