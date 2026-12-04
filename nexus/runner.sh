@@ -2,6 +2,8 @@
 # Nexus job runner. Runs in tmux on a Nexus submission node.
 # Once a minute it pulls the nexus-jobs branch, submits any new nexus/queue/*.sbatch
 # file with sbatch, and pushes job status, log tails and small result files back.
+# It commits only when a job is submitted or a job changes state, and otherwise at most
+# once every six hours, so the history records events rather than a clock.
 # Stop it by pushing a file named nexus/STOP, or with: tmux kill-session -t specdec
 #
 # A job file may name jobs that must have ended before it starts, on a line such as
@@ -21,6 +23,9 @@ mkdir -p nexus/status nexus/logs nexus/results "$LOGDIR"
 SELF="$(readlink -f "$0")"
 SELF_SUM=$(md5sum "$SELF" | cut -d" " -f1)
 tick=0
+last_commit_tick=0
+# Start from the states already on record, so a restart does not count every old job as a change.
+last_states=$(awk '{print $2, $3}' nexus/status/sacct.txt 2>/dev/null | sort)
 while true; do
   # A lock left behind by an interrupted git command would block every later one: set it aside.
   for lock in .git/index.lock .git/shallow.lock; do
@@ -42,6 +47,7 @@ while true; do
     exec bash "$SELF"
   fi
   submitted=0
+  new_jobs=""
   for f in nexus/queue/*.sbatch; do
     [ -e "$f" ] || continue
     name=$(basename "$f" .sbatch)
@@ -64,24 +70,38 @@ while true; do
       continue
     fi
     submitted=1
+    new_jobs="$new_jobs $name"
   done
-  # Push status every 5 minutes, or right away after a new submission.
+  # Look at the jobs every 5 minutes, or right away after a new submission.
   if [ "$submitted" = 1 ] || [ $((tick % 5)) = 0 ]; then
     # The Slurm commands can hang when the controller is busy; a hang must not stop the loop.
     timeout -k 5 60 squeue -u "$USER" -o "%i %j %T %M %l %R" > nexus/status/squeue.txt 2>&1 \
       || echo "squeue gave no answer at $(date -u +%FT%TZ)" >> nexus/status/squeue.txt
     timeout -k 5 60 sacct -u "$USER" -S now-3days -X -n -o JobID,JobName%30,State,Elapsed,ExitCode > nexus/status/sacct.txt.new 2>&1 \
       && mv nexus/status/sacct.txt.new nexus/status/sacct.txt
+    # The heartbeat stays on the cluster (restart.sh reads it); it is not committed.
     date -u +%FT%TZ > nexus/status/heartbeat.txt
     hostname >> nexus/status/heartbeat.txt
-    for l in "$LOGDIR"/*.log; do
-      [ -e "$l" ] && tail -c 20000 "$l" > "nexus/logs/$(basename "$l")"
-    done
-    git add -A nexus/status nexus/logs
-    # Result files are added in small groups: a file that a job replaces at that moment must not stop the others.
-    find nexus/results -type f -size -1000k ! -name "*.tmp" -print0 | xargs -0 -r -n 20 git add 2>/dev/null
-    git diff --cached --quiet || git commit -qm "runner: status update"
-    $NET git push -q origin "HEAD:$BRANCH" || echo "$(date -u +%FT%TZ) push failed"
+    # Each job's name and state, without the elapsed time, to see when a job starts or ends.
+    states=$(awk '{print $2, $3}' nexus/status/sacct.txt 2>/dev/null | sort)
+    changed=$(comm -13 <(echo "$last_states") <(echo "$states") | tr '\n' ',' | sed 's/,$//; s/,/, /g' | cut -c1-200)
+    if [ "$submitted" = 1 ] || [ -n "$changed" ] || [ $((tick - last_commit_tick)) -ge 360 ]; then
+      for l in "$LOGDIR"/*.log; do
+        [ -e "$l" ] && tail -c 20000 "$l" > "nexus/logs/$(basename "$l")"
+      done
+      git add -A nexus/status nexus/logs
+      # Result files are added in small groups: a file that a job replaces at that moment must not stop the others.
+      find nexus/results -type f -size -1000k ! -name "*.tmp" -print0 | xargs -0 -r -n 20 git add 2>/dev/null
+      if [ "$submitted" = 1 ]; then msg="Submit${new_jobs}"
+      elif [ -n "$changed" ]; then msg="Jobs: $changed"
+      else msg="Logs and results so far"; fi
+      if ! git diff --cached --quiet; then
+        git commit -qm "$msg"
+        $NET git push -q origin "HEAD:$BRANCH" || echo "$(date -u +%FT%TZ) push failed"
+      fi
+      last_commit_tick=$tick
+      last_states="$states"
+    fi
   fi
   tick=$((tick + 1))
   sleep "${RUNNER_SLEEP:-60}"
